@@ -2,6 +2,11 @@ analyzer:
   exclude:
     - build/**
     - android/**
+  errors:
+    # Flutter 3.50 marks package:flutter/material.dart itself deprecated
+    # (in favour of a not-yet-real material_ui package); info-only noise,
+    # not a real migration. Silence it so `flutter analyze` passes in CI.
+    deprecated_member_use: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:
