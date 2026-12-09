@@ -1,0 +1,67 @@
+name: Build Tasbih Flutter APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Verify APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          ls -lh "$APK"
+          sha256sum "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tasbih-flutter-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - name: Publish release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Tasbih Flutter v1.0.0 — تسبيح
+          body: |
+            تسبيح Flutter v1.0.0 — نسخة فلاتر من عدّاد الأذكار، للمقارنة مع نسخة كوتلن:
+
+            - شمس بتنزل مع العدّ ونجوم بتطلع لما تغرب، وقمر ونجوم في ثيم الليل — كلها مرسومة بـ CustomPainter وبتتحرك بسلاسة مع التقدّم.
+            - مسبحة حقيقية: ٣٣ خرزة حوالين العدّاد بتنور واحدة ورا التانية، مع حلقة تقدّم ذهبية متدرجة.
+            - اضغط في أي مكان يعد معاك: اهتزاز خفيف، نبضة تكبير، وموجة (ripple) من مكان لمستك بالظبط.
+            - ثيمات غروب: غروب برتقالي (الأساسي)، شفق بنفسجي، وليل بنجوم — بتتغير بتدرّج ناعم والاختيار بيتحفظ.
+            - بطاقة الإنجاز الذهبية: لما تكمل الذكر بتظهر بطاقة فيها فضل الذكر من الحديث، وبعدين أعد الذكر أو الذكر التالي.
+            - خط عربي شيك: اسم الذكر بخط أميري (Amiri) — مدمج في التطبيق وبيشتغل من غير إنترنت.
+            - دخول متدرج للبطاقات، وعدّاد ذهبي ضخم بظل متوهج.
+
+            زي ما هو: ١٠ أذكار جاهزة بأهدافها، أضف ذكر خاص بيك (إضافة/تعديل/حذف)، إعادة العد لكل ذكر، إجمالي يومي بيتصفّر تلقائي كل يوم جديد، وكل العدادات بتتحفظ على الجهاز. مجاني، من غير إعلانات ولا إنترنت ولا حسابات.
+
+            بتنزل جنب نسخة كوتلن (package مختلف: com.ahmed.tasbihflutter) — جرّب الاتنين وقارن.
+
+            ثبّت ملف app-release.apk وجرّب: اختار ذكر واضغط على الشاشة.
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+          fail_on_unmatched_files: true
